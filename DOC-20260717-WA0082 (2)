@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quality Standards Lookup</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-a:#FFF6EC;
+  --bg-b:#FFEFE0;
+  --ink:#241B2E;
+  --coral:#FF6B5B;
+  --teal:#0E9C94;
+  --gold:#FFB627;
+  --indigo:#3A2E6E;
+  --gray:#8B8296;
+  --line:#EAD9C7;
+  --card:#FFFFFF;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:
+    radial-gradient(circle at 90% -10%, #FFE3CC 0%, transparent 45%),
+    radial-gradient(circle at -10% 110%, #D8F3EF 0%, transparent 45%),
+    linear-gradient(180deg, var(--bg-a), var(--bg-b));
+  color:var(--ink);
+  font-family:'IBM Plex Sans', sans-serif;
+  min-height:100vh;
+  padding:36px 20px;
+}
+
+.wrap{max-width:1080px; margin:0 auto;}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-bottom:32px;
+}
+
+.title-block h1{
+  font-family:'IBM Plex Sans', sans-serif;
+  font-weight:800;
+  font-size:2.9rem;
+  letter-spacing:0.3px;
+  line-height:0.95;
+  text-transform:uppercase;
+}
+.title-block h1 .hl{
+  background:linear-gradient(100deg, var(--coral), var(--gold));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.title-block p{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.75rem;
+  color:var(--gray);
+  margin-top:6px;
+  letter-spacing:0.3px;
+}
+
+.badge-row{display:flex; gap:8px; flex-wrap:wrap;}
+.mini-badge{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.65rem;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:6px 10px;
+  border-radius:20px;
+  color:var(--indigo);
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  gap:26px;
+}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr;}
+}
+
+.catalog-label{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.68rem;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--gray);
+  margin-bottom:12px;
+  display:block;
+}
+
+.catalog{display:flex; flex-direction:column; gap:10px;}
+
+.product-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:var(--card);
+  border:2px solid transparent;
+  border-radius:14px;
+  padding:12px 14px;
+  cursor:pointer;
+  text-align:left;
+  box-shadow:0 2px 8px rgba(36,27,46,0.06);
+  transition:transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  width:100%;
+}
+.product-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(36,27,46,0.12);
+}
+.product-card.active{
+  border-color:var(--accent, var(--coral));
+  box-shadow:0 6px 18px rgba(36,27,46,0.14);
+}
+
+.icon-badge{
+  width:44px;
+  height:44px;
+  min-width:44px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.4rem;
+  background:var(--accent, var(--coral));
+  background:color-mix(in srgb, var(--accent, var(--coral)) 18%, white);
+}
+
+.product-card .info{overflow:hidden;}
+.product-card .pname{
+  font-weight:600;
+  font-size:0.92rem;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.product-card .pcat{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.63rem;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--accent, var(--coral));
+  font-weight:600;
+}
+
+.display{min-height:460px;}
+
+.empty-state{
+  height:100%;
+  min-height:460px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:10px;
+  color:var(--gray);
+  background:var(--card);
+  border-radius:20px;
+  border:2px dashed var(--line);
+}
+.empty-state .big-icon{font-size:2.6rem;}
+.empty-state span{font-family:'IBM Plex Mono', monospace; font-size:0.8rem;}
+
+.sheet{
+  border-radius:20px;
+  background:var(--card);
+  box-shadow:0 10px 30px rgba(36,27,46,0.10);
+  overflow:hidden;
+}
+
+.sheet-head{
+  background:linear-gradient(120deg, var(--accent-a, var(--coral)), var(--accent-b, var(--gold)));
+  color:#fff;
+  padding:26px 26px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+
+.sheet-head .head-icon{
+  width:64px;
+  height:64px;
+  min-width:64px;
+  border-radius:16px;
+  background:rgba(255,255,255,0.22);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.1rem;
+}
+
+.sheet-head .head-text{flex:1;}
+.sheet-head .cat-tag{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.68rem;
+  opacity:0.85;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.sheet-head h2{
+  font-family:'IBM Plex Sans', sans-serif;
+  font-size:1.9rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+}
+
+.stamp{
+  background:rgba(255,255,255,0.95);
+  color:var(--ink);
+  font-family:'IBM Plex Sans', sans-serif;
+  font-weight:700;
+  font-size:0.72rem;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  padding:8px 14px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.stamp::before{content:"✓ "; color:var(--teal);}
+
+.sheet-body{padding:26px;}
+
+.section{margin-bottom:24px;}
+.section:last-child{margin-bottom:0;}
+
+.section-label{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.68rem;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--indigo);
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.section-label::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--accent-a, var(--coral));
+  display:inline-block;
+}
+
+.standard-code{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.85rem;
+  font-weight:500;
+  background:var(--bg-a);
+  border:1px solid var(--line);
+  border-radius:8px;
+  display:inline-block;
+  padding:6px 12px;
+  margin-right:8px;
+  margin-bottom:8px;
+  color:var(--indigo);
+}
+
+table{width:100%; border-collapse:collapse; font-size:0.88rem;}
+th, td{text-align:left; padding:10px 12px;}
+tr:not(:last-child) td{border-bottom:1px solid var(--line);}
+th{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.63rem;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--gray);
+  font-weight:500;
+}
+td.param{font-weight:600;}
+td.val{
+  font-family:'IBM Plex Mono', monospace;
+  color:var(--teal);
+  font-weight:600;
+}
+
+ul.criteria{list-style:none;}
+ul.criteria li{
+  padding:9px 0 9px 28px;
+  position:relative;
+  font-size:0.9rem;
+  line-height:1.45;
+}
+ul.criteria li:not(:last-child){border-bottom:1px dashed var(--line);}
+ul.criteria li::before{
+  content:'●';
+  position:absolute;
+  left:0;
+  top:9px;
+  color:var(--gold);
+  font-size:0.6rem;
+}
+
+footer{
+  margin-top:36px;
+  padding-top:16px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:0.68rem;
+  color:var(--gray);
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <h1>Quality <span class="hl">Standards</span><br>Desk</h1>
+      <p>&#9679; Select a product to load its spec sheet</p>
+    </div>
+    <div class="badge-row">
+      <span class="mini-badge">6 products</span>
+      <span class="mini-badge">Editable dataset</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <span class="catalog-label">Product Catalog</span>
+      <div class="catalog" id="btn-list"></div>
+    </nav>
+
+    <div class="display" id="display">
+      <div class="empty-state">
+        <div class="big-icon">📋</div>
+        <span>Click a product on the left<br>to view its quality standard sheet</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>DATA IS EDITABLE — see PRODUCTS array in source · demo dataset, verify against current published standards before use</footer>
+</div>
+
+<script>
+const PRODUCTS = [
+  {
+    id: 'biscuit-placeholder',
+    name: 'Product Name',
+    category: 'Value Added',
+    icon: '🍪',
+    accentA: '#C6883A',
+    accentB: '#E8B876',
+    standards: ['EBM'],
+    params: [
+      ['Moisture', 'TBD — enter spec limit (%)'],
+      ['Texture', 'TBD — enter spec limit (N)'],
+      ['Wet Weight', 'TBD — enter spec limit (g)'],
+      ['Dry Weight', 'TBD — enter spec limit (g)'],
+      ['Dia', 'TBD — enter spec limit (mm)'],
+      ['Gauge / 10 bisc', 'TBD — enter spec limit'],
+      ['Breakage', 'TBD — enter spec limit (%)']
+    ],
+    criteria: [
+      'Moisture analysis on sample from each batch',
+      'Texture/hardness measured via penetrometer or texture analyzer',
+      'Wet and dry weight check per piece against target',
+      'Diameter and gauge (thickness per 10 biscuits) measured with calipers',
+      'Visual inspection for breakage and edge defects during packing'
+    ],
+    status: 'Under Review'
+  },
+  {
+    id: 'pcb',
+    name: 'Printed Circuit Board',
+    category: 'Electronics',
+    icon: '🖥️',
+    accentA: '#8A5CD6',
+    accentB: '#B98CE8',
+    standards: ['IPC-A-600', 'IPC-6012'],
+    params: [
+      ['Copper Thickness', '1oz (35µm) min'],
+      ['Solder Mask Adhesion', 'No lift after tape test'],
+      ['Hole Registration', '± 0.075mm'],
+      ['Insulation Resistance', '≥ 100 MΩ']
+    ],
+    criteria: [
+      'Automated optical inspection (AOI) for trace defects',
+      'Electrical continuity and isolation testing',
+      'Solderability test on sample coupons',
+      'Cross-section microsectioning for plating quality'
+    ],
+    status: 'Class 2 Compliant'
+  },
+  {
+    id: 'click-biscuit',
+    name: 'Click',
+    category: 'Value Added',
+    icon: '🍪',
+    accentA: '#C6883A',
+    accentB: '#E8B876',
+    standards: ['EBM'],
+    params: [
+      ['Moisture', 'TBD — enter spec limit (%)'],
+      ['Texture', 'TBD — enter spec limit (N)'],
+      ['Wet Weight', 'TBD — enter spec limit (g)'],
+      ['Dry Weight', 'TBD — enter spec limit (g)'],
+      ['Dia', 'TBD — enter spec limit (mm)'],
+      ['Gauge / 10 bisc', 'TBD — enter spec limit'],
+      ['Breakage', 'TBD — enter spec limit (%)']
+    ],
+    criteria: [
+      'Moisture analysis on sample from each batch',
+      'Texture/hardness measured via penetrometer or texture analyzer',
+      'Wet and dry weight check per piece against target',
+      'Diameter and gauge (thickness per 10 biscuits) measured with calipers',
+      'Visual inspection for breakage and edge defects during packing'
+    ],
+    status: 'Under Review'
+  },
+  {
+    id: 'packaged-food',
+    name: 'Packaged Ready Meal',
+    category: 'Food & Beverage',
+    icon: '🍱',
+    accentA: '#3DAA6E',
+    accentB: '#7FCB9E',
+    standards: ['ISO 22000', 'HACCP'],
+    params: [
+      ['Core Cooking Temp', '≥ 74°C'],
+      ['Shelf Life', '12 months frozen'],
+      ['Net Weight Tolerance', '±3%'],
+      ['Microbial Limit (TPC)', '< 10^5 CFU/g']
+    ],
+    criteria: [
+      'Critical control point monitoring during cook and chill',
+      'Metal detection and X-ray screening per pack',
+      'Random sampling for microbiological lab testing',
+      'Label and allergen declaration audit'
+    ],
+    status: 'Passed'
+  },
+  {
+    id: 'textile',
+    name: 'Woven Cotton Fabric',
+    category: 'Textiles',
+    icon: '🧵',
+    accentA: '#E0568B',
+    accentB: '#EF94BA',
+    standards: ['ISO 105', 'AATCC 135'],
+    params: [
+      ['Colorfastness to Washing', 'Grade 4 min'],
+      ['Shrinkage', '< 3%'],
+      ['Tensile Strength (Warp)', '≥ 350 N'],
+      ['Pilling Resistance', 'Grade 3-4']
+    ],
+    criteria: [
+      'Fabric weight (GSM) checked against spec',
+      'Colorfastness to light, washing, and rubbing tested',
+      'Dimensional stability after wash cycles',
+      'Visual inspection for weaving defects and stains'
+    ],
+    status: 'Passed'
+  },
+  {
+    id: 'plastic-bottle',
+    name: 'PET Beverage Bottle',
+    category: 'Packaging',
+    icon: '🧴',
+    accentA: '#E8873D',
+    accentB: '#F2B27E',
+    standards: ['ASTM D2765', 'FDA 21 CFR 177.1630'],
+    params: [
+      ['Wall Thickness', '0.28–0.35mm'],
+      ['Top Load Strength', '≥ 180 N'],
+      ['Burst Pressure', '≥ 8 bar'],
+      ['Migration Limit', 'Within FDA food-contact limits']
+    ],
+    criteria: [
+      'Leak testing on 100% of production batch',
+      'Top-load and drop testing on samples',
+      'Clarity and color consistency check',
+      'Migration testing for food-contact safety'
+    ],
+    status: 'Certified'
+  },
+  {
+    id: 'led-bulb',
+    name: 'LED Light Bulb',
+    category: 'Electrical & Lighting',
+    icon: '💡',
+    accentA: '#E0B02E',
+    accentB: '#F0D06E',
+    standards: ['IEC 62560', 'ENERGY STAR'],
+    params: [
+      ['Luminous Efficacy', '≥ 80 lm/W'],
+      ['Rated Lifetime', '≥ 15,000 hours'],
+      ['Power Factor', '≥ 0.7'],
+      ['Color Rendering Index', '≥ 80']
+    ],
+    criteria: [
+      'Photometric testing for lumen output and efficacy',
+      'Thermal cycling and lifetime accelerated aging test',
+      'Electrical safety test (insulation, dielectric strength)',
+      'Flicker and power factor measurement'
+    ],
+    status: 'Energy Star Certified'
+  }
+];
+
+const btnList = document.getElementById('btn-list');
+const display = document.getElementById('display');
+
+PRODUCTS.forEach(p => {
+  const btn = document.createElement('button');
+  btn.className = 'product-card';
+  btn.dataset.id = p.id;
+  btn.style.setProperty('--accent', p.accentA);
+  btn.innerHTML = `
+    <div class="icon-badge" style="--accent:${p.accentA}">${p.icon}</div>
+    <div class="info">
+      <div class="pname">${p.name}</div>
+      <div class="pcat" style="--accent:${p.accentA}; color:${p.accentA}">${p.category}</div>
+    </div>
+  `;
+  btn.addEventListener('click', () => selectProduct(p.id));
+  btnList.appendChild(btn);
+});
+
+function selectProduct(id) {
+  document.querySelectorAll('.product-card').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === id);
+  });
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+
+  const paramsRows = p.params.map(([k,v]) =>
+    '<tr><td class="param">' + k + '</td><td class="val">' + v + '</td></tr>'
+  ).join('');
+
+  const standardsHtml = p.standards.map(s =>
+    '<span class="standard-code">' + s + '</span>'
+  ).join('');
+
+  const criteriaHtml = p.criteria.map(c => '<li>' + c + '</li>').join('');
+
+  display.innerHTML = `
+    <div class="sheet">
+      <div class="sheet-head" style="--accent-a:${p.accentA}; --accent-b:${p.accentB}">
+        <div class="head-icon">${p.icon}</div>
+        <div class="head-text">
+          <div class="cat-tag">${p.category}</div>
+          <h2>${p.name}</h2>
+        </div>
+        <div class="stamp">${p.status}</div>
+      </div>
+      <div class="sheet-body">
+        <div class="section" style="--accent-a:${p.accentA}">
+          <div class="section-label">Applicable Standards</div>
+          ${standardsHtml}
+        </div>
+        <div class="section" style="--accent-a:${p.accentA}">
+          <div class="section-label">Key Parameters</div>
+          <table>
+            <tr><th>Parameter</th><th>Requirement</th></tr>
+            ${paramsRows}
+          </table>
+        </div>
+        <div class="section" style="--accent-a:${p.accentA}">
+          <div class="section-label">Inspection Criteria</div>
+          <ul class="criteria">${criteriaHtml}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
